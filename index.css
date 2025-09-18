@@ -1,0 +1,96 @@
+@font-face {
+  font-family: 'PixelFont';
+  src: url('assets/Font.ttf') format('truetype');
+}
+body {
+  font-family: 'PixelFont', monospace;
+  margin: auto;
+  max-width: 40rem;
+  font-size: 24px;
+  text-align: center;
+  background: url('assets/Grass.png') no-repeat;
+  background-size: cover;
+}
+body .container {
+  display: flex;
+  flex-direction: row;      /* space elements horizontally */
+  justify-content: center;  /* vertical centering */
+  align-items: center;      /* horizontal centering */
+  height: 50;
+  gap: 20px;                /* spacing between elements */
+}
+h1 {
+  font-weight: normal;
+  font-size: 40px;
+  margin: 10px;
+}
+p {
+  text-align: left;
+  font-size: 30px;
+  margin: 5px;
+}
+section {
+  width: 500px;
+  height: 500px;
+  padding: 10px;
+  margin: auto;
+  position: relative;
+}
+button {
+  font-family: 'PixelFont', monospace;
+  font-size: 30px;
+  width: 150px;
+  height: 60px;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+button:hover {
+  transform: scale(1.1);
+}
+#timer {
+  font-size: 50px;
+  padding-bottom: 1rem;
+}
+#run {
+  font-size: 30px;
+  position: absolute;
+  right: 115px;
+  bottom: 140px;
+  width: 90px;
+  height: 40px;
+  border-color:crimson;
+  color: crimson;
+  display: none;
+}
+#back,
+#stats,
+#reset,
+#erase,
+#mute {
+  font-size: 20px;
+  position: absolute;
+  width: 70px;
+  height: 30px;
+}
+#back {
+  left: 10px;
+  bottom: 10px;
+}
+#stats {
+  left: 10px;
+  bottom: 50px;
+}
+#reset {
+  right: 10px;
+  bottom: 50px;
+}
+#erase {
+  right: 10px;
+  bottom: 10px;
+}
+#mute {
+  left: 10px;
+  top: 10px;
+  width: 40px;
+}

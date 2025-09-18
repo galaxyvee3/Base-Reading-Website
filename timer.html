@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>Base Reading</title>
+    <link rel="stylesheet" href="index.css">
+    <link rel="icon" type="image/x-icon" href="assets/Icon.png">
+  </head>
+  <body>
+    <section id="mainSection" style="background: url('assets/Grass.png') no-repeat; background-size: cover;">
+      <button id="mute">♪</button><br>
+      <img id="animated" src="assets/Baseball1.png" width="50%" height="50%">
+      <h1 id="statusHeader">Time Left:</h1>
+      <div id="timer">00:00</div>
+      <div class="container" id="buttonsContainer">
+        <button id="startBtn" onclick="playSound('assets/Select.mp3')">Start</button>
+        <button id="pauseBtn" onclick="playSound('assets/Select.mp3')" style="display: none;">Pause</button>
+        <button id="endBtn">End</button>
+      </div>
+    </section>
+  </body>
+
+  <script>
+    let isMuted = localStorage.getItem("muted") === "true";
+    const muteBtn = document.getElementById("mute");
+    function updateMuteBtn() {
+      muteBtn.textContent = "♪";
+      muteBtn.style.textDecoration = isMuted ? "line-through" : "none";
+    }
+    function toggleMute() {
+      isMuted = !isMuted;
+      localStorage.setItem("muted", isMuted);
+      updateMuteBtn();
+    }
+    updateMuteBtn();
+    muteBtn.addEventListener("click", toggleMute);
+    function playSound(soundId) {
+      let sound = new Audio(soundId);
+      sound.currentTime = 0;
+      if (!isMuted) sound.play();
+    }
+    function playAndRedirect() {
+      const sound = new Audio("assets/Select.mp3");
+      sound.currentTime = 0;
+      if (!isMuted) {
+        sound.play();
+        sound.onended = () => window.location.href = "home.html"; // redirect after sound ends
+      } else {
+        window.location.href = "home.html"; // redirect immediately if muted
+      }
+    }
+    const timerDisplay = document.getElementById('timer');
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const endBtn = document.getElementById('endBtn');
+    const statusHeader = document.getElementById('statusHeader');
+    const buttonsContainer = document.getElementById('buttonsContainer');
+    const mainSection = document.getElementById('mainSection');
+    let timeLeft = parseInt(localStorage.getItem('selectedTime')) || 10;
+    let timerInterval;
+    let isPaused = false;
+    function updateTimer() {
+      let minutes = Math.floor(timeLeft / 60);
+      let seconds = timeLeft % 60;
+      let displayMinutes = minutes < 10 ? '0' + minutes : minutes;
+      let displaySeconds = seconds < 10 ? '0' + seconds : seconds;
+      timerDisplay.textContent = `${displayMinutes}:${displaySeconds}`;
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        endSession(); // change to done page
+      } else if (!isPaused) {
+        timeLeft--;
+      }
+    }
+    // start timer
+    startBtn.addEventListener("click", () => {
+      if (!timerInterval) { // prevent multiple intervals
+        timerInterval = setInterval(updateTimer, 1000);
+        updateTimer(); // update display immediately
+        startBtn.style.display = "none"; // hide start button and show others
+        pauseBtn.style.display = "inline-block";
+      }
+    });
+    updateTimer();
+    // pause/resume button
+    pauseBtn.addEventListener("click", () => {
+      isPaused = !isPaused;
+      pauseBtn.textContent = isPaused ? "Resume" : "Pause";
+    });
+    // end timer
+    endBtn.addEventListener("click", () => playAndRedirect());
+    // animate image
+    const img = document.getElementById("animated");
+    let images = [ "assets/Baseball1.png", "assets/Baseball2.png" ]; // images to switch
+    let index = 0;
+    let animationInterval = setInterval(() => {
+      index = (index + 1) % images.length;
+      img.src = images[index];
+    }, 500);
+    function endSession() {
+      playSound("assets/Done.mp3");
+      localStorage.setItem("showRunButton", "true");
+      // replace content
+      statusHeader.textContent = "Reading session over!";
+      const info = document.createElement("h1");
+      info.style.fontSize = "24px";
+      info.textContent = "You advance one base!";
+      mainSection.appendChild(info);
+      // remove timer and buttons
+      timerDisplay.remove();
+      buttonsContainer.remove();
+      clearInterval(animationInterval);
+      // close button
+      const closeBtn = document.createElement("button");
+      closeBtn.textContent = "Close";
+      closeBtn.onclick = () => playAndRedirect();
+      mainSection.appendChild(closeBtn);
+      // update image animation state
+      images = ["assets/Baseball1.png", "assets/Baseball3.png", "assets/Baseball4.png", "assets/Baseball5.png"];
+      index = 0;
+      setInterval(() => {
+        index = (index + 1) % images.length;
+        img.src = images[index];
+      }, 250);
+    }
+  </script>
+</html>

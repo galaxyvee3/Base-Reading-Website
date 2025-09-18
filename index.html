@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>Base Reading</title>
+    <link rel="stylesheet" href="index.css">
+    <link rel="icon" type="image/x-icon" href="assets/Icon.png">
+  </head>
+  <body>
+    <section style="background: url('assets/Stadium.png') no-repeat; background-size: cover;">
+      <button id="mute">♪</button>
+      <h1 style="margin-top: 2rem; margin-bottom: 1rem;">Base Reading</h1>
+      <h1 id="todayDisplay" style="font-size: 32px;"></h1>
+      <h1 id="daysLeftDisplay" style="font-size: 24px;"></h1>
+      <img id="animated" src="assets/Bat1.png" width="45%" height="45%"><br>
+      <button onclick="playAndRedirect('home.html')">Start</button>
+    </section>
+  </body>
+
+  <script>
+    let isMuted = localStorage.getItem("muted") === "true";
+    const muteBtn = document.getElementById("mute");
+    function updateMuteBtn() {
+      muteBtn.textContent = "♪";
+      muteBtn.style.textDecoration = isMuted ? "line-through" : "none";
+    }
+    function toggleMute() {
+      isMuted = !isMuted;
+      localStorage.setItem("muted", isMuted);
+      updateMuteBtn();
+    }
+    updateMuteBtn();
+    muteBtn.addEventListener("click", toggleMute);
+    const sound = new Audio("assets/Start.mp3");
+    sound.currentTime = 0;
+    if (!isMuted) sound.play();
+    function playAndRedirect(page) {
+      const sound = new Audio("assets/Start.mp3");
+      sound.currentTime = 0;
+      if (!isMuted) {
+        sound.play();
+        setTimeout(() => { window.location.href = page; }, 2000); // redirect after 2 seconds
+      } else {
+        window.location.href = page;
+      }
+    }
+    function resetStats() {
+      const weekRange = localStorage.getItem("currentWeek") || getCurrentWeek();
+      const minutesRead = parseInt(localStorage.getItem("minutes")) || 0;
+      const mostMinutes = parseInt(localStorage.getItem("mostMinutes")) || 0;
+      const score = parseInt(localStorage.getItem("score")) || 0;
+      const baseCount = parseInt(localStorage.getItem("baseCount")) || 0;
+      if (minutesRead > mostMinutes) {
+        localStorage.setItem("mostMinutes", minutesRead);
+        localStorage.setItem("mostBases", baseCount);
+        localStorage.setItem("mostRuns", score);
+        localStorage.setItem("bestWeek", weekRange);
+      }
+      localStorage.setItem("score", 0);
+      localStorage.setItem("baseCount", 0);
+      localStorage.setItem("minutes", 0);
+    }
+    function getToday() {
+      let today = new Date();
+      let options = { year: "numeric", month: "short", day: "numeric" };
+      return today.toLocaleDateString(undefined, options);
+    }
+    function getDaysLeft() {
+      let today = new Date();
+      let day = today.getDay(); // 0 = Sunday, 6 = Saturday
+      let daysLeft = 6 - day;
+      if (daysLeft === 0) {
+        document.getElementById("daysLeftDisplay").textContent = "6 Days Left";
+      } else if (daysLeft === 1) {
+        document.getElementById("daysLeftDisplay").textContent = "Last Day";
+      } else {
+        document.getElementById("daysLeftDisplay").textContent = daysLeft + " Days Left";
+      }
+    }
+    function getCurrentWeek() {
+      let today = new Date();
+      // only reset once per day
+      let todayKey = today.toDateString();
+      let lastReset = localStorage.getItem("lastReset");
+      if (today.getDay() === 0 && lastReset !== todayKey) {
+        resetStats();
+        localStorage.setItem("lastReset", todayKey); // mark reset as done
+      }
+      // find Sunday (start of week)
+      let sunday = new Date(today);
+      sunday.setDate(today.getDate() - today.getDay());
+      // find Saturday (end of week)
+      let saturday = new Date(sunday);
+      saturday.setDate(sunday.getDate() + 6);
+      let options = { year: "numeric", month: "short", day: "numeric" };
+      let start = sunday.toLocaleDateString(undefined, options);
+      let end = saturday.toLocaleDateString(undefined, options);
+      return `${start} – ${end}`;
+    }
+    localStorage.setItem("currentWeek", getCurrentWeek());
+    document.getElementById("todayDisplay").textContent = getToday();
+    getDaysLeft();
+    // animate image
+    const img = document.getElementById("animated");
+    const images = [ "assets/Bat1.png", "assets/Bat2.png" ]; // images to switch
+    let index = 0;
+    setInterval(() => {
+      index = (index + 1) % images.length;
+      img.src = images[index];
+    }, 500);
+  </script>
+</html>

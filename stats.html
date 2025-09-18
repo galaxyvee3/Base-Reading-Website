@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>Base Reading</title>
+    <link rel="stylesheet" href="index.css">
+    <link rel="icon" type="image/x-icon" href="assets/Icon.png">
+  </head>
+  <body>
+    <section style="background: url('assets/Flowers.png') no-repeat; background-size: cover;">
+      <button id="mute">♪</button>
+      <h1>Reading Statistics</h1>
+      <button id="back" onclick="playAndRedirect('home.html')">Back</button>
+      <button id="reset" onclick="playSound('assets/Reset.mp3'); resetStats()">Reset</button>
+      <button id="erase" onclick="playSound('assets/Erase.m4a'); eraseStats();">Erase</button>
+      <p id="currentWeekDisplay" style="text-decoration: underline;"></p>   
+      <p id="minutesDisplay"></p>
+      <p id="baseDisplay"></p>
+      <p id="scoreDisplay"></p><br>
+      <p id="bestWeekDisplay" style="text-decoration: underline;"></p>
+      <p id="mostMinutesDisplay"></p>
+      <p id="mostBasesDisplay"></p>
+      <p id="mostRunsDisplay"></p>
+    </section>
+  </body>
+
+  <script>
+    let isMuted = localStorage.getItem("muted") === "true";
+    const muteBtn = document.getElementById("mute");
+    function updateMuteBtn() {
+      muteBtn.textContent = "♪";
+      muteBtn.style.textDecoration = isMuted ? "line-through" : "none";
+    }
+    function toggleMute() {
+      isMuted = !isMuted;
+      localStorage.setItem("muted", isMuted);
+      updateMuteBtn();
+    }
+    updateMuteBtn();
+    muteBtn.addEventListener("click", toggleMute);
+    function playSound(soundId) {
+      const sound = new Audio(soundId);
+      sound.currentTime = 0;
+      if (!isMuted) sound.play();
+    }
+    function playAndRedirect(page) {
+      const sound = new Audio("assets/Select.mp3");
+      sound.currentTime = 0;
+      if (!isMuted) {
+        sound.play();
+        sound.onended = () => window.location.href = page;
+      } else {
+        window.location.href = page;
+      }
+    }
+    function updateStats() {
+      const weekRange = localStorage.getItem("currentWeek") || "N/A";
+      const score = parseInt(localStorage.getItem("score")) || 0;
+      const baseCount = parseInt(localStorage.getItem("baseCount")) || 0;
+      const minutesRead = parseInt(localStorage.getItem("minutes")) || 0;
+      const mostRuns = parseInt(localStorage.getItem("mostRuns")) || 0;
+      const mostBases = parseInt(localStorage.getItem("mostBases")) || 0;
+      const mostMinutes = parseInt(localStorage.getItem("mostMinutes")) || 0;
+      const bestWeek = localStorage.getItem("bestWeek") || "N/A";
+      document.getElementById("currentWeekDisplay").textContent = "Week: " + weekRange;
+      document.getElementById("minutesDisplay").textContent = "Minutes: " + minutesRead;
+      document.getElementById("baseDisplay").textContent = "Bases: " + baseCount;
+      document.getElementById("scoreDisplay").textContent = "Runs: " + score;
+      document.getElementById("mostMinutesDisplay").textContent = "Minutes: " + mostMinutes;
+      document.getElementById("mostBasesDisplay").textContent = "Bases: " + mostBases;
+      document.getElementById("mostRunsDisplay").textContent = "Runs: " + mostRuns;
+      document.getElementById("bestWeekDisplay").textContent = "Best: " + bestWeek;
+    }
+    function resetStats() {
+      const weekRange = localStorage.getItem("currentWeek") || "N/A";
+      const minutesRead = parseInt(localStorage.getItem("minutes")) || 0;
+      const mostMinutes = parseInt(localStorage.getItem("mostMinutes")) || 0;
+      const score = parseInt(localStorage.getItem("score")) || 0;
+      const baseCount = parseInt(localStorage.getItem("baseCount")) || 0;
+      if (minutesRead > mostMinutes) {
+        localStorage.setItem("mostMinutes", minutesRead);
+        localStorage.setItem("mostBases", baseCount);
+        localStorage.setItem("mostRuns", score);
+        localStorage.setItem("bestWeek", weekRange);
+      }
+      localStorage.setItem("score", 0);
+      localStorage.setItem("baseCount", 0);
+      localStorage.setItem("minutes", 0);
+      updateStats();
+    }
+    function eraseStats() {
+      localStorage.setItem("mostRuns", 0);
+      localStorage.setItem("mostBases", 0);
+      localStorage.setItem("mostMinutes", 0);
+      localStorage.setItem("bestWeek", null);
+      updateStats();
+    }
+    updateStats();
+  </script>
+</html>

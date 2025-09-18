@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>Base Reading</title>
+    <link rel="stylesheet" href="index.css">
+    <link rel="icon" type="image/x-icon" href="assets/Icon.png">
+  </head>
+  <body>
+    <section style="background: url('assets/Field.png') no-repeat; background-size: cover;">
+      <button id="mute">♪</button>
+      <h1>Start Reading</h1>
+      <button id="back" onclick="playAndRedirect('index.html')">Back</button>
+      <button id="stats" onclick="playAndRedirect('stats.html')">Stats</button>
+      <button onclick="playAndRedirect('timer.html'); startTimer(900);">15 Minutes</button>
+      <button id="run">Run!</button>
+      <p id="minutesDisplay"></p>
+      <p id="basesDisplay"></p>
+      <p id="scoreDisplay"></p>
+    </section>
+  </body>
+
+  <script>
+    let isMuted = localStorage.getItem("muted") === "true";
+    const muteBtn = document.getElementById("mute");
+    function updateMuteBtn() {
+      muteBtn.textContent = "♪";
+      muteBtn.style.textDecoration = isMuted ? "line-through" : "none";
+    }
+    function toggleMute() {
+      isMuted = !isMuted;
+      localStorage.setItem("muted", isMuted);
+      updateMuteBtn();
+    }
+    // initialize button on load
+    updateMuteBtn();
+    muteBtn.addEventListener("click", toggleMute);
+    function playSound(soundId) {
+      const sound = document.getElementById(soundId);
+      sound.currentTime = 0;
+      if (!isMuted) sound.play();
+    }
+    function playAndRedirect(page) {
+      const sound = new Audio("assets/Select.mp3");
+      sound.currentTime = 0;
+      if (!isMuted) {
+        sound.play();
+        sound.onended = () => window.location.href = page;
+      } else {
+        window.location.href = page;
+      }
+    }
+    function startTimer(seconds) {
+      localStorage.setItem("selectedTime", seconds);
+    }
+    function updateStats() {
+      let minutes = parseInt(localStorage.getItem("minutes")) || 0;
+      let baseCount = parseInt(localStorage.getItem("baseCount")) || 0;
+      let score = parseInt(localStorage.getItem("score")) || 0;
+      document.getElementById("minutesDisplay").textContent = "Minutes: " + minutes;
+      document.getElementById("basesDisplay").textContent = "Bases: " + baseCount;
+      document.getElementById("scoreDisplay").textContent = "Runs: " + score;
+    }
+    function advanceBase() {
+      let score = parseInt(localStorage.getItem("score")) || 0;
+      let baseCount = parseInt(localStorage.getItem("baseCount")) || 0;
+      let minutesRead = parseInt(localStorage.getItem("minutes")) || 0;
+      baseCount++;
+      minutesRead += 15;
+      if (baseCount % 4 === 0) score++;
+      localStorage.setItem("score", score);
+      localStorage.setItem("baseCount", baseCount);
+      localStorage.setItem("minutes", minutesRead);
+      updateStats();
+    }
+    updateStats();
+    // animate idle + event background
+    let baseCount = parseInt(localStorage.getItem("baseCount")) || 0;
+    let index = 0;
+    let intervalId;
+    const section = document.querySelector("section");
+    const animations = {
+      0: { 
+        entry: ["url('assets/Home3.png')", "url('assets/Home4.png')", "url('assets/Home5.png')", "url('assets/Home6.png')", "url('assets/Home7.png')", "url('assets/Home8.png')", "url('assets/Home9.png')", "url('assets/Home10.png')", "url('assets/Home11.png')", "url('assets/Home12.png')", "url('assets/Home13.png')", "url('assets/Home14.png')"],
+        idle: ["url('assets/Home1.png')", "url('assets/Home2.png')"]
+      },
+      1: {
+        entry: ["url('assets/First3.png')", "url('assets/First4.png')", "url('assets/First5.png')", "url('assets/First6.png')", "url('assets/First7.png')", "url('assets/First8.png')", "url('assets/First9.png')", "url('assets/First10.png')", "url('assets/First11.png')", "url('assets/First12.png')"],
+        idle: ["url('assets/First1.png')", "url('assets/First2.png')"]
+      },
+      2: {
+        entry: ["url('assets/Second3.png')", "url('assets/Second4.png')", "url('assets/Second5.png')", "url('assets/Second6.png')", "url('assets/Second7.png')", "url('assets/Second8.png')", "url('assets/Second9.png')", "url('assets/Second10.png')", "url('assets/Second11.png')", "url('assets/Second12.png')"],
+        idle: ["url('assets/Second1.png')", "url('assets/Second2.png')"]
+      },
+      3: {
+        entry: ["url('assets/Third3.png')", "url('assets/Third4.png')", "url('assets/Third5.png')", "url('assets/Third6.png')", "url('assets/Third7.png')", "url('assets/Third8.png')", "url('assets/Third9.png')", "url('assets/Third10.png')", "url('assets/Third11.png')", "url('assets/Third12.png')"],
+        idle: ["url('assets/Third1.png')", "url('assets/Third2.png')"]
+      },
+      4: {
+        entry: [],
+        idle: ["url('assets/Home1.png')", "url('assets/Home2.png')"]
+      }
+    };
+    const sounds = { 0: "assets/Score.mp3", 1: "assets/Base.mp3", 2: "assets/Base.mp3", 3: "assets/Base.mp3", 4: "assets/Home.mp3" };
+    // pick correct animation set
+    let state = (baseCount === 0) ? animations[4] : animations[baseCount % 4];
+    // preload all images to avoid white flashes
+    function preloadImages(urls) {
+      urls.forEach(url => {
+        const img = new Image();
+        img.src = url.replace(/url\(['"]?|['"]?\)/g, '');
+      });
+    }
+    Object.values(animations).forEach(anim => {
+      preloadImages(anim.entry);
+      preloadImages(anim.idle);
+    });
+    // idle animation always runs
+    function playIdleAnimation() {
+      clearInterval(intervalId);
+      index = 0;
+      intervalId = setInterval(() => {
+        section.style.backgroundImage = state.idle[index];
+        index = (index + 1) % state.idle.length;
+      }, 500);
+    }
+    // entry animation plays once when run is clicked
+    function playEntryAnimation() {
+      clearInterval(intervalId);
+      let frame = 0;
+      const entryInterval = setInterval(() => {
+        section.style.backgroundImage = state.entry[frame];
+        frame++;
+        if (frame >= state.entry.length) {
+          clearInterval(entryInterval);
+          let soundFile = (baseCount === 0) ? sounds[4] : sounds[baseCount % 4];
+          const sound = new Audio(soundFile);
+          if (!isMuted) sound.play();
+          playIdleAnimation(); // resume idle animation after entry
+        }
+      }, 250);
+    }
+    // run button
+    const runBtn = document.getElementById("run");
+    if (localStorage.getItem("showRunButton") === "true") {
+      runBtn.style.display = "inline-block";
+      localStorage.removeItem("showRunButton"); // clear flag
+    }
+    // handle run button click
+    runBtn.addEventListener("click", () => {
+      advanceBase();
+      // update state based on new baseCount
+      baseCount = parseInt(localStorage.getItem("baseCount")) || 0;
+      state = (baseCount === 0) ? animations[4] : animations[baseCount % 4];
+      playEntryAnimation(); // trigger animation
+      runBtn.style.display = "none"; // hide button after playing
+    });
+    playIdleAnimation();
+  </script>
+</html>
